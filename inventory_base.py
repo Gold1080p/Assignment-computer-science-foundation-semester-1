@@ -163,3 +163,68 @@ class Inventory:
     # Result: Dell XPS
     #         None
 
+
+
+def make_label(self, category):
+        # first letter of the category + the number
+        letter = category.name[0].upper()
+        if letter in self.counters:
+            self.counters[letter] = self.counters[letter] + 1
+        else:
+            self.counters[letter] = 1
+        return letter + str(self.counters[letter])
+
+    # Test:
+    #   inventory = Inventory()
+    #   laptops = inventory.add_category("Laptop")
+    #   print(inventory.make_label(laptops), inventory.make_label(laptops), inventory.counters)
+    # Result: L1 L2 {'L': 2}
+
+    def add_device(self, category_name, description):
+        category = self.find_category(category_name)
+        if category is None:
+            print("That category does not exist.")
+            return None
+        label = self.make_label(category)
+        device = Device(label, category.name, description)
+        category.add_device(device)
+        return device
+
+    # Test:
+    #   inventory = Inventory()
+    #   inventory.add_category("Laptop")
+    #   print(inventory.add_device("Laptop", "Dell XPS").label)
+    #   print(inventory.add_device("Laptop", "HP").label)
+    #   print(inventory.add_device("Mouse", "Logitech"))
+    # Result: L1
+    #         L2
+    #         That category does not exist.
+    #         None
+
+    def remove_device(self, category_name, label):
+        category = self.find_category(category_name)
+        if category is None:
+            print("That category does not exist.")
+            return False
+        removed = category.remove_device(label.strip().upper())
+        if removed == False:
+            print("There is no device with that label in this category.")
+        return removed
+
+    # Test:
+    #   inventory = Inventory()
+    #   inventory.add_category("Laptop")
+    #   inventory.add_device("Laptop", "Dell XPS")
+    #   print(inventory.remove_device("Laptop", "l1"))
+    #   print(inventory.remove_device("Laptop", "L9"))
+    #   print(inventory.remove_device("Mouse", "M1"))
+    # Result: True
+    #         There is no device with that label in this category.
+    #         False
+    #         That category does not exist.
+    #         False
+    #
+    # Extra test (a removed label is not used again):
+    #   add Dell XPS (L1) and HP (L2), remove L2, then add a Lenovo
+    #   print(inventory.add_device("Laptop", "Lenovo").label)
+    # Result: L3
