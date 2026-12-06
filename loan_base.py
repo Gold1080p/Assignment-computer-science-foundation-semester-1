@@ -212,3 +212,16 @@ class Loan:
     # Test (L1 was due 2 days ago and not returned, L2 was loaned today for 7 days):
     #   print([loan.label for loan in manager.overdue_loans()])
     # Result: ['L1']
+
+
+
+def history(self):
+        result = self.loans.copy()
+        result.reverse()
+        return result
+
+    # Test (loan L1 first and then L2):
+    #   print([loan.label for loan in manager.history()])
+    #   print([loan.label for loan in manager.loans])
+    # Result: ['L2', 'L1']
+    #         ['L1', 'L2']
