@@ -153,3 +153,13 @@ class Inventory:
             if device is not None:
                 return device
         return None
+
+# Test:
+    #   inventory = Inventory()
+    #   inventory.add_category("Laptop")
+    #   inventory.add_device("Laptop", "Dell XPS")
+    #   print(inventory.find_device("l1").description)
+    #   print(inventory.find_device("L9"))
+    # Result: Dell XPS
+    #         None
+
