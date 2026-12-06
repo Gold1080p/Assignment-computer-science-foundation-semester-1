@@ -1,1 +1,1 @@
-this is a notepad for the project
+# Inventory System and Equipment Loan
