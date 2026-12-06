@@ -63,3 +63,48 @@ class Loan:
     #   print(loan.is_active())
     # Result: True
     #         False
+
+
+
+    def days_overdue(self):
+        if self.date_returned is None:
+            end_date = date.today()
+        else:
+            end_date = self.date_returned
+        days = (end_date - self.due_date).days
+        if days < 0:
+            days = 0
+        return days
+
+    # Test (returned 3 days after the due date):
+    #   loan = Loan("L1", Borrower("Alice", "S001"), date(2026, 11, 20), date(2026, 12, 1), date(2026, 12, 4))
+    #   print(loan.days_overdue())
+    # Result: 3
+    #
+    # Test (returned before the due date):
+    #   loan = Loan("L1", Borrower("Alice", "S001"), date(2026, 11, 20), date(2026, 12, 20), date(2026, 12, 4))
+    #   print(loan.days_overdue())
+    # Result: 0
+
+
+
+    def is_overdue(self):
+        if self.is_active() and self.days_overdue() > 0:
+            return True
+        return False
+
+    # Test (not returned and the due date was 2 days ago):
+    #   today = date.today()
+    #   loan = Loan("L1", borrower, today - timedelta(days=9), today - timedelta(days=2))
+    #   print(loan.is_overdue(), loan.days_overdue())
+    # Result: True 2
+    #
+    # Test (not returned but still has 7 days left):
+    #   loan = Loan("L1", borrower, today, today + timedelta(days=7))
+    #   print(loan.is_overdue())
+    # Result: False
+    #
+    # Test (it was late but already returned):
+    #   loan = Loan("L1", borrower, today - timedelta(days=9), today - timedelta(days=2), today)
+    #   print(loan.is_overdue())
+    # Result: False
