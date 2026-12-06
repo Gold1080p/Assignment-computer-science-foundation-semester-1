@@ -1,4 +1,6 @@
-
+import csv
+import os
+from datetime import date, timedelta
 
 
 class Person:
@@ -225,3 +227,64 @@ def history(self):
     #   print([loan.label for loan in manager.loans])
     # Result: ['L2', 'L1']
     #         ['L1', 'L2']
+
+
+
+    class LoanCsvStorage:
+    def __init__(self):
+        self.filename = "loans.csv"
+
+    # Test:
+    #   print(LoanCsvStorage().filename)
+    # Result: loans.csv
+
+    def save(self, manager):
+        file = open(self.filename, "w", newline="", encoding="utf-8")
+        writer = csv.writer(file)
+        writer.writerow(["label", "name", "student_id", "date_out", "due_date", "date_returned"])
+        for loan in manager.loans:
+            returned = ""
+            if loan.date_returned is not None:
+                returned = loan.date_returned.isoformat()
+            writer.writerow([loan.label, loan.borrower.name, loan.borrower.student_id,
+                             loan.date_out.isoformat(), loan.due_date.isoformat(), returned])
+        file.close()
+
+    # Test (if today is 2026-12-05):
+    #   manager = LoanManager()
+    #   alice = Borrower("Alice", "S001")
+    #   manager.loan_item("L1", alice, 7)
+    #   manager.loan_item("L2", alice, 3)
+    #   manager.return_item("L2")
+    #   LoanCsvStorage().save(manager)
+    #   then I opened loans.csv
+    # Result: label,name,student_id,date_out,due_date,date_returned
+    #         L1,Alice,S001,2026-12-05,2026-12-12,
+    #         L2,Alice,S001,2026-12-05,2026-12-08,2026-12-05
+
+    def load(self):
+        manager = LoanManager()
+        if os.path.exists(self.filename):
+            file = open(self.filename, newline="", encoding="utf-8-sig")
+            reader = csv.DictReader(file)
+            for row in reader:
+                borrower = Borrower(row["name"], row["student_id"])
+                date_out = date.fromisoformat(row["date_out"])
+                due_date = date.fromisoformat(row["due_date"])
+                date_returned = None
+                if row["date_returned"] != "":
+                    date_returned = date.fromisoformat(row["date_returned"])
+                loan = Loan(row["label"], borrower, date_out, due_date, date_returned)
+                manager.loans.append(loan)
+            file.close()
+        return manager
+
+    # Test (using the loans.csv saved in the test above):
+    #   manager = LoanCsvStorage().load()
+    #   print(len(manager.loans), manager.loans[0].borrower, manager.loans[1].date_returned)
+    # Result: 2 Alice (S001) 2026-12-05
+    #
+    # Extra test (when loans.csv does not exist yet):
+    #   print(len(LoanCsvStorage().load().loans))
+    # Result: 0
+
