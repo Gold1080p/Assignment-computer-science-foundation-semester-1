@@ -27,7 +27,7 @@ class Device(Item):
 
 
 
-    class Category:
+class Category:
     def __init__(self, name):
         self.name = name
         self.devices = []   # list of Device objects
@@ -166,7 +166,7 @@ class Inventory:
 
 
 
-def make_label(self, category):
+    def make_label(self, category):
         # first letter of the category + the number
         letter = category.name[0].upper()
         if letter in self.counters:

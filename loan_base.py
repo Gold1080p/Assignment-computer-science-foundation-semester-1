@@ -113,7 +113,7 @@ class Loan:
 
 
 
-    class LoanManager:
+class LoanManager:
     def __init__(self):
         self.loans = [] 
 
@@ -217,7 +217,7 @@ class Loan:
 
 
 
-def history(self):
+    def history(self):
         result = self.loans.copy()
         result.reverse()
         return result
@@ -230,7 +230,7 @@ def history(self):
 
 
 
-    class LoanCsvStorage:
+class LoanCsvStorage:
     def __init__(self):
         self.filename = "loans.csv"
 
