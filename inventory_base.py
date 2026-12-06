@@ -1,4 +1,5 @@
-
+import csv
+import os
 
 
 
@@ -228,3 +229,98 @@ def make_label(self, category):
     #   add Dell XPS (L1) and HP (L2), remove L2, then add a Lenovo
     #   print(inventory.add_device("Laptop", "Lenovo").label)
     # Result: L3
+
+
+
+class CsvStorage:
+    def __init__(self):
+        self.inventory_file = "inventory.csv"
+        self.counters_file = "counters.csv"
+
+    # Test:
+    #   storage = CsvStorage()
+    #   print(storage.inventory_file, storage.counters_file)
+    # Result: inventory.csv counters.csv
+
+    def save(self, inventory):
+        file = open(self.inventory_file, "w", newline="", encoding="utf-8")
+        writer = csv.writer(file)
+        writer.writerow(["category", "label", "description"])
+        for category in inventory.categories:
+            if len(category.devices) == 0:
+                writer.writerow([category.name, "", ""])
+            for device in category.devices:
+                writer.writerow([category.name, device.label, device.description])
+        file.close()
+
+        file = open(self.counters_file, "w", newline="", encoding="utf-8")
+        writer = csv.writer(file)
+        writer.writerow(["letter", "count"])
+        for letter in inventory.counters:
+            writer.writerow([letter, inventory.counters[letter]])
+        file.close()
+
+    # Test:
+    #   inventory = Inventory()
+    #   inventory.add_category("Laptop")
+    #   inventory.add_device("Laptop", "Dell XPS")
+    #   inventory.add_category("Mouse")
+    #   CsvStorage().save(inventory)
+    #   then I opened the two files
+    # Result: inventory.csv has these lines:
+    #           category,label,description
+    #           Laptop,L1,Dell XPS
+    #           Mouse,,
+    #         counters.csv has these lines:
+    #           letter,count
+    #           L,1
+
+    def load(self):
+        inventory = Inventory()
+
+        if os.path.exists(self.inventory_file):
+            file = open(self.inventory_file, newline="", encoding="utf-8-sig")
+            reader = csv.DictReader(file)
+            for row in reader:
+                category = inventory.find_category(row["category"])
+                if category is None:
+                    category = inventory.add_category(row["category"])
+                if row["label"] != "":
+                    device = Device(row["label"], category.name, row["description"])
+                    category.add_device(device)
+            file.close()
+
+        if os.path.exists(self.counters_file):
+            file = open(self.counters_file, newline="", encoding="utf-8-sig")
+            reader = csv.DictReader(file)
+            for row in reader:
+                inventory.counters[row["letter"]] = int(row["count"])
+            file.close()
+
+        for category in inventory.categories:
+            for device in category.devices:
+                letter = device.label[0]
+                if device.label[1:].isdigit():
+                    number = int(device.label[1:])
+                    if number > inventory.counters.get(letter, 0):
+                        inventory.counters[letter] = number
+
+        return inventory
+
+    # Test (using the files saved in the test above):
+    #   inventory = CsvStorage().load()
+    #   print([category.name for category in inventory.categories])
+    #   print(inventory.find_device("L1").description, inventory.counters)
+    # Result: ['Laptop', 'Mouse']
+    #         Dell XPS {'L': 1}
+    #
+    # Extra test (when the csv files do not exist yet):
+    #   print(len(CsvStorage().load().categories))
+    # Result: 0
+    #
+    # Extra test (L1 and L2 are saved, then I delete counters.csv and load again):
+    #   inventory = CsvStorage().load()
+    #   print(inventory.counters)
+    #   print(inventory.add_device("Laptop", "Lenovo").label)
+    # Result: {'L': 2}
+    #         L3
