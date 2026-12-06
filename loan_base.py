@@ -108,3 +108,107 @@ class Loan:
     #   loan = Loan("L1", borrower, today - timedelta(days=9), today - timedelta(days=2), today)
     #   print(loan.is_overdue())
     # Result: False
+
+
+
+    class LoanManager:
+    def __init__(self):
+        self.loans = [] 
+
+    # Test:
+    #   manager = LoanManager()
+    #   print(manager.loans)
+    # Result: []
+
+    def get_active_loan(self, label):
+        for loan in self.loans:
+            if loan.label == label and loan.is_active():
+                return loan
+        return None
+
+    # Test:
+    #   manager = LoanManager()
+    #   manager.loan_item("L1", Borrower("Alice", "S001"), 7)
+    #   print(manager.get_active_loan("L1").borrower)
+    #   print(manager.get_active_loan("L2"))
+    # Result: Alice (S001)
+    #         None
+
+    def is_loaned(self, label):
+        if self.get_active_loan(label) is None:
+            return False
+        return True
+
+    # Test:
+    #   manager = LoanManager()
+    #   print(manager.is_loaned("L1"))
+    #   manager.loan_item("L1", Borrower("Alice", "S001"), 7)
+    #   print(manager.is_loaned("L1"))
+    # Result: False
+    #         True
+
+    def loan_item(self, label, borrower, days):
+        if self.is_loaned(label):
+            current = self.get_active_loan(label)
+            print(label + " is already loaned to " + str(current.borrower) + ".")
+            return None
+        if days < 1:
+            print("The loan period must be at least 1 day.")
+            return None
+        today = date.today()
+        loan = Loan(label, borrower, today, today + timedelta(days=days))
+        self.loans.append(loan)
+        return loan
+
+    # Test:
+    #   manager = LoanManager()
+    #   alice = Borrower("Alice", "S001")
+    #   loan = manager.loan_item("L1", alice, 7)
+    #   print((loan.due_date - loan.date_out).days)
+    #   print(manager.loan_item("L1", Borrower("Bob", "S002"), 7))
+    #   print(manager.loan_item("L2", alice, 0))
+    # Result: 7
+    #         L1 is already loaned to Alice (S001).
+    #         None
+    #         The loan period must be at least 1 day.
+    #         None
+
+    def return_item(self, label):
+        loan = self.get_active_loan(label)
+        if loan is None:
+            print(label + " is not on loan.")
+            return None
+        loan.date_returned = date.today()
+        return loan
+
+    # Test:
+    #   manager = LoanManager()
+    #   manager.loan_item("L1", Borrower("Alice", "S001"), 7)
+    #   loan = manager.return_item("L1")
+    #   print(loan.date_returned == date.today())
+    #   print(manager.return_item("L1"))
+    # Result: True
+    #         L1 is not on loan.
+    #         None
+
+    def active_loans(self):
+        result = []
+        for loan in self.loans:
+            if loan.is_active():
+                result.append(loan)
+        return result
+
+    # Test (loan L1 and L2, then return L1):
+    #   print([loan.label for loan in manager.active_loans()])
+    # Result: ['L2']
+
+    def overdue_loans(self):
+        result = []
+        for loan in self.loans:
+            if loan.is_overdue():
+                result.append(loan)
+        return result
+
+    # Test (L1 was due 2 days ago and not returned, L2 was loaned today for 7 days):
+    #   print([loan.label for loan in manager.overdue_loans()])
+    # Result: ['L1']
